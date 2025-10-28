@@ -57,4 +57,18 @@
 
 ---
 
+## مسیرهای پیشنهادی مطالعه
+
+- نصب و اجرا: [Installation](./Installation.md)
+- معماری: [Architecture](./Architecture.md)
+- پایش و مانیتورینگ: [Monitoring](./Monitoring.md) | [FA-مانیتورینگ](./FA-مانیتورینگ.md)
+- دیباگ و
+  لاگ‌ها: [Debugging, Logs, and Troubleshooting](./Debugging-Logs-and-Troubleshooting.md) | [FA-دیباگ-لاگ-و-عیب‌یابی](./FA-دیباگ-لاگ-و-عیب‌یابی.md)
+- دیتابیس و
+  مایگریشن: [DB & Migrations](./DB-Migrations.md) | [FA-راهنمای-دیتابیس-و-مایگریشن](./FA-راهنمای-دیتابیس-و-مایگریشن.md)
+- روند توسعه: [Development Workflow](./Development-Workflow.md) | [FA-روند-توسعه](./FA-روند-توسعه.md)
+- امنیت و احراز هویت: [Security & Auth](./Security-and-Auth.md) | [FA-امنیت-و-احراز-هویت](./FA-امنیت-و-احراز-هویت.md)
+- عملیات
+  Kafka: [Kafka Operations and Scenarios](./Kafka-Operations-and-Scenarios.md) | [FA-عملیات-کافکا-و-سناریوها](./FA-عملیات-کافکا-و-سناریوها.md)
+
 > برای اطلاعات بیشتر به سایر صفحات ویکی مراجعه کنید.

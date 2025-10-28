@@ -235,6 +235,8 @@ curl -X POST http://localhost:8083/api/workflow/execute/1 \
 
 ### Common Issues
 
+For a full guide, see [Debugging, Logs, and Troubleshooting](./Debugging-Logs-and-Troubleshooting.md).
+
 #### 1. Port Conflicts
 If you get port conflicts, check which ports are in use:
 ```bash
@@ -449,6 +451,8 @@ docker-compose up -d
 # Run Flyway migrations
 docker-compose exec service-name mvn flyway:migrate
 ```
+
+See also [DB & Migrations](./DB-Migrations.md) for schemas and Flyway usage.
 
 ## Support
 

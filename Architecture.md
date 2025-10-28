@@ -332,6 +332,8 @@ All service methods are automatically logged with:
 - Message throughput
 - Cluster health
 
+For dashboards and Prometheus setup see [Monitoring Guide](./Monitoring.md).
+
 ## Deployment
 
 ### Docker Deployment
