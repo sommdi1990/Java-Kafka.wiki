@@ -38,6 +38,7 @@ curl "http://localhost:9090/api/v1/query?query=sum(rate(http_server_requests_sec
 - Datasource provisioning is under `monitoring/grafana/datasources/`. Default datasource is `Prometheus` pointing to `http://prometheus:9090`.
 - Dashboards auto-imported from `monitoring/grafana/dashboards/`, notably:
 - `microservices-overview.json`: JVM, HTTP latency, datasource pools, Kafka lag.
+- `kafka-and-db-overview.json`: Kafka consumer lag, message throughput, DB connection pool saturation.
 - `dashboard.yml`: ensures the dashboard folder “Java Kafka” stays synced.
 - To add custom dashboards, drop a JSON file into the folder and reference it in `dashboard.yml`.
 - Configure alert channels (email/webhook) through Grafana UI → Alerting → Contact points.
@@ -102,10 +103,12 @@ application: ${spring.application.name}
 - **High cardinality**: limit label combinations (e.g., avoid user IDs in metric tags), or use `histogram_quantile` on buckets.
 - **Authentication**: rotate Grafana admin password via `GF_SECURITY_ADMIN_PASSWORD` and restart container.
 
-## Extending to Tracing
+## Distributed Tracing with Tempo & OpenTelemetry
 
-- Integrate OpenTelemetry agents with exporters pointing to Grafana Tempo or Jaeger.
-- Propagate `traceparent` headers through Gateway → downstream services for E2E tracing.
+- A Grafana Tempo instance is provisioned via `docker-compose.yml` and reachable on the internal URL `http://tempo:3200`.
+- Backend services (Gateway, CBI, Workflow, Schedule, Kafka Manager, Spring Boot Admin) are instrumented with Micrometer Tracing + OpenTelemetry OTLP exporter.
+- Traces are exported over OTLP HTTP to `http://tempo:4318/v1/traces` (configured via `MANAGEMENT_OTLP_TRACING_ENDPOINT` environment variable in `docker-compose.yml`).
+- Spring Web, WebFlux, and Spring Kafka auto-propagate `traceparent` headers across HTTP and Kafka boundaries, enabling end-to-end trace visualization in Grafana (Tempo datasource).
 
 ## Daily Operations Checklist
 

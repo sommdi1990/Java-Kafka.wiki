@@ -30,6 +30,7 @@ curl http://localhost:9090/api/v1/targets | jq '.data.activeTargets[].health'
 - فایل‌های آماده در `monitoring/grafana/dashboards/`
 - Datasource پیش‌فرض از مسیر `monitoring/grafana/datasources/` بارگذاری می‌شود.
 - داشبورد «Microservices Overview» وضعیت JVM، خطاهای HTTP، Lag کافکا و اتصال دیتابیس را نمایش می‌دهد.
+- داشبورد «Kafka & DB Overview» روی Lag مصرف‌کننده، نرخ پیام‌های Kafka و اشباع کانکشن‌پول دیتابیس تمرکز دارد.
 - برای خروجی گرفتن از یک داشبورد:
 
 ```bash
@@ -50,7 +51,7 @@ http://localhost:9091/api/dashboards/uid/<uid> > monitoring/grafana/dashboards/<
 - **Lag کافکا**: `kafka_consumer_records_lag_max > 500`
 - **اشباع کانکشن دیتابیس**: نسبت `hikaricp_connections_active` به کل بالاتر از ۹۰٪
 
-## چک‌لیست فعال‌سازی Micrometer
+## چک‌لیست فعال‌سازی Micrometer و Tracing
 
 ```xml
 <dependency>
@@ -68,6 +69,13 @@ include: health,info,metrics,prometheus
 metrics:
 tags:
 application: ${spring.application.name}
+```
+
+- برای فعال‌سازی tracing توزیع‌شده، در سرویس‌های جاوا از Micrometer Tracing + OpenTelemetry OTLP استفاده شده و متغیر زیر در `docker-compose.yml` تنظیم شده است:
+
+```yaml
+MANAGEMENT_OTLP_TRACING_ENDPOINT: http://tempo:4318/v1/traces
+MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1.0
 ```
 
 ## عیب‌یابی سریع

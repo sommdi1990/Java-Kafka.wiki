@@ -45,7 +45,7 @@ allowed-origins: http://localhost:3000
 ## امنیت بین سرویس‌ها
 
 - ارتباط‌ها در شبکه داخلی Docker انجام می‌شود؛ در محیط واقعی NetworkPolicy یا فایروال لایه ۴ اجباری است.
-- برای فراخوانی‌های سیستمی از توکن‌های سرویس (client credentials) استفاده کنید.
+- برای فراخوانی‌های سیستمی از توکن‌های سرویس (client credentials) استفاده کنید؛ endpoint مربوطه در Gateway به‌شکل `POST /api/auth/service-token` با پارامترهای `clientId` و `clientSecret` در دسترس است.
 - پشتیبانی از TLS انتها به انتها با قرار دادن گواهی روی Nginx فراهم است.
 
 ## مدیریت اسرار

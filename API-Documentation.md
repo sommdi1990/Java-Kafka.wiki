@@ -17,7 +17,7 @@ architecture.
 
 All API endpoints (except public ones) require authentication via JWT token.
 
-### Login
+### Login (User)
 
 **Endpoint:** `POST /api/auth/login`
 
@@ -132,6 +132,37 @@ Authorization: Bearer <token>
 }
 ```
 
+### Service Token (Client Credentials)
+
+For backend integrations and service-to-service calls, use a dedicated service token instead of user credentials.
+
+**Endpoint:** `POST /api/auth/service-token`
+
+**Request:**
+
+```json
+{
+  "clientId": "service-client",
+  "clientSecret": "service-secret"
+}
+```
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "message": "Service token issued",
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "clientId": "service-client",
+    "roles": ["ADMIN"],
+    "expiresAt": "2024-01-01T12:00:00"
+  },
+  "timestamp": "2024-01-01T10:00:00"
+}
+```
+
 ## CBI Service API
 
 ### REST API Call
@@ -173,16 +204,20 @@ Content-Type: application/json
 
 ```
 Authorization: Bearer <token>
-Content-Type: application/json
+Content-Type: text/xml
+SOAPAction: <SOAP_ACTION>
 ```
 
-**Request:**
+**Request body (raw XML):**
 
-```json
-{
-  "soapAction": "Add",
-  "soapBody": "<?xml version=\"1.0\"?><soap:Envelope>...</soap:Envelope>"
-}
+```xml
+<?xml version="1.0"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <!-- SOAP payload here -->
+  </soapenv:Body>
+</soapenv:Envelope>
 ```
 
 **Response:**
@@ -191,7 +226,7 @@ Content-Type: application/json
 {
   "success": true,
   "message": "SOAP service call completed",
-  "data": "SOAP response",
+  "data": "<SOAP raw response as String>",
   "timestamp": "2024-01-01T10:00:00"
 }
 ```
@@ -521,6 +556,61 @@ Content-Type: application/json
     "executionTimeMs": 5000
   },
   "timestamp": "2024-01-01T10:00:00"
+}
+```
+
+### Advanced Workflow Definition (JSON)
+
+Workflows consist of ordered `steps` that the `WorkflowEngine` executes. Each step has a `type` and type-specific
+fields.
+Supported `type` values include:
+
+- `service_call` – asynchronous REST/SOAP/CBI call (emits to Kafka topic `service-calls`)
+- `graphql_call` – GraphQL integration (emits to Kafka topic `graphql-calls`)
+- `schedule_task` – schedule/batch-related actions (topic `schedule-tasks`)
+- `data_processing` – batch/data pipeline work (topic `data-processing`)
+- `notification` – email/SMS/other notifications (topic `notifications`)
+- `condition` – simple branching based on context
+- `delay` – pause workflow for a number of milliseconds
+- `external_event` – publish a domain event and continue (topic `workflow-external-events`)
+
+Example workflow JSON (stored inside `WorkflowDefinition.definitionJson`):
+
+```json
+{
+  "name": "Sample Advanced Workflow",
+  "version": "1.1",
+  "steps": [
+    {
+      "name": "step1-rest",
+      "type": "service_call",
+      "service": "cbi-service",
+      "endpoint": "/api/cbi/rest/1"
+    },
+    {
+      "name": "step2-graphql",
+      "type": "graphql_call",
+      "service": "cbi-service",
+      "query": "query { countries { code name } }"
+    },
+    {
+      "name": "step3-condition",
+      "type": "condition",
+      "condition": "context.amount > 1000",
+      "trueStep": "step4-high-amount",
+      "falseStep": "step5-normal-amount"
+    },
+    {
+      "name": "step4-delay",
+      "type": "delay",
+      "delayMs": 5000
+    },
+    {
+      "name": "step6-event",
+      "type": "external_event",
+      "eventType": "WORKFLOW_COMPLETED"
+    }
+  ]
 }
 ```
 

@@ -55,7 +55,7 @@ allowed-methods: GET,POST,PUT,DELETE,OPTIONS
 ## 5. Service-to-Service Security
 
 - Services communicate over the internal Docker network; restrict ingress using compose network policies or Kubernetes NetworkPolicies in production.
-- For synchronous REST, propagate the end-user token. For backend automation, use **service tokens** issued via a dedicated client credentials flow (`/api/auth/service-token`).
+- For synchronous REST, propagate the end-user token. For backend automation, use **service tokens** issued via a dedicated client credentials flow (`POST /api/auth/service-token`) using `clientId` / `clientSecret`.
 - Support for mTLS/offloading via load balancer is available; terminate TLS at Nginx and forward `X-Forwarded-*` headers.
 
 ## 6. Secrets Management
