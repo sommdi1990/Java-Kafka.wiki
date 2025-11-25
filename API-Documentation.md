@@ -614,6 +614,56 @@ Example workflow JSON (stored inside `WorkflowDefinition.definitionJson`):
 }
 ```
 
+### Workflow GraphQL API
+
+Workflow Service همچنین یک endpoint گراف گرافQL در مسیر `/graphql` دارد که برای جست‌وجوهای پیشرفته استفاده می‌شود.
+
+**Schema (خلاصه):**
+
+```graphql
+type Query {
+  workflowDefinitions(status: String, nameContains: String): [WorkflowDefinition!]!
+  workflowInstances(status: String, definitionId: ID, from: String, to: String): [WorkflowInstance!]!
+}
+```
+
+**نمونه کوئری‌ها:**
+
+- لیست ورک‌فلوهای فعال که نامشان شامل کلمه‌ای خاص است:
+
+```graphql
+query {
+  workflowDefinitions(status: "ACTIVE", nameContains: "Sample") {
+    id
+    name
+    status
+    createdAt
+  }
+}
+```
+
+- لیست اجرای‌هایی که FAILED شده‌اند در بازه زمانی مشخص:
+
+```graphql
+query {
+  workflowInstances(
+    status: "FAILED"
+    definitionId: 1
+    from: "2025-01-01T00:00:00"
+    to: "2025-01-02T00:00:00"
+  ) {
+    id
+    instanceName
+    status
+    errorMessage
+    startedAt
+    completedAt
+  }
+}
+```
+
+> برای جزئیات بیشتر به فایل `Workflow-Designer-and-Engine.md` مراجعه کنید.
+
 ## Kafka Manager API
 
 ### Get Cluster Info
